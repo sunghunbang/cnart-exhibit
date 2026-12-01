@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>관리자 · 학생자율전시 기록</title>
+<style>
+  :root { --mint:#2BB39A; --mint-d:#1E8C78; --mint-l:#E6F7F3; --ink:#1F2A2E; --sub:#6B7B80; --line:#DCE6E4; --warn:#E8874A; --bg:#F7FBFA; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; font-size:14px; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  header .brand { font-weight:800; color:var(--mint-d); font-size:16px; }
+  header .maker { font-size:12px; color:var(--sub); }
+  .wrap { max-width:1100px; margin:0 auto; padding:18px 18px 60px; }
+  .tabs { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
+  .tabs button { border:1px solid var(--line); background:#fff; border-radius:10px; padding:9px 14px; font:inherit; font-weight:700; cursor:pointer; color:var(--sub); }
+  .tabs button.on { background:var(--mint); color:#fff; border-color:var(--mint); }
+  .tabs .sp { flex:1; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:14px; }
+  h2 { margin:0 0 12px; font-size:17px; color:var(--mint-d); }
+  label.f { display:block; font-weight:700; margin:10px 0 5px; }
+  input[type=text], input[type=password], textarea, select { width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:9px; font:inherit; background:#fff; }
+  textarea { min-height:160px; resize:vertical; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .btn { border:none; border-radius:9px; padding:9px 14px; font:inherit; font-weight:700; cursor:pointer; background:var(--mint); color:#fff; }
+  .btn.ghost { background:var(--mint-l); color:var(--mint-d); }
+  .btn.warn { background:#FFF0E5; color:#B85A1E; }
+  .btn.sm { padding:5px 9px; font-size:12px; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .hint { color:var(--sub); font-size:12px; margin-top:4px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; vertical-align:middle; }
+  th { background:var(--mint-l); color:var(--mint-d); font-size:13px; }
+  .badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:700; }
+  .b-미제출 { background:#EEF1F2; color:#6B7B80; } .b-제출 { background:#E3F0FF; color:#2463B3; } .b-보완요청 { background:#FFF0E5; color:#B85A1E; } .b-승인 { background:var(--mint-l); color:var(--mint-d); }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .toolbar select { width:auto; min-width:180px; }
+  .stat { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+  .stat div { background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 14px; font-size:13px; }
+  .stat b { font-size:18px; color:var(--mint-d); margin-left:4px; }
+  .linkout { white-space:pre-wrap; background:#FAFCFC; border:1px solid var(--line); border-radius:10px; padding:12px; min-height:160px; font-size:13px; max-height:420px; overflow:auto; }
+  .doc { border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; background:#fff; page-break-inside:avoid; }
+  .doc h3 { margin:0 0 4px; font-size:18px; }
+  .doc .meta { color:var(--sub); font-size:13px; margin-bottom:12px; }
+  .doc dl { display:grid; grid-template-columns:150px 1fr; gap:6px 12px; margin:0 0 12px; }
+  .doc dt { font-weight:700; color:var(--mint-d); }
+  .doc dd { margin:0; }
+  .doc .q { margin:12px 0 4px; font-weight:700; color:var(--mint-d); }
+  .doc .a { white-space:pre-wrap; }
+  .photos { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .photos a { display:block; width:120px; height:150px; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#f3f6f6; font-size:11px; color:var(--sub); text-align:center; text-decoration:none; position:relative; }
+  .photos img { width:100%; height:100%; object-fit:cover; position:absolute; inset:0; }
+  .review { border-top:1px dashed var(--line); margin-top:14px; padding-top:12px; }
+  .review textarea { min-height:70px; }
+  .notice { font-size:12px; color:var(--sub); text-align:center; margin-top:14px; }
+  .demo { background:#FFF9D6; border:1px solid #EBDB7A; border-radius:10px; padding:10px 14px; margin-bottom:12px; }
+  #login { max-width:360px; margin:80px auto; }
+  .hide { display:none !important; }
+  @media (max-width:760px){ .grid2{grid-template-columns:1fr;} .doc dl{grid-template-columns:1fr;} }
+  @media print {
+    header, .tabs, .toolbar, .noprint, .review, .stat, .demo { display:none !important; }
+    body { background:#fff; } .wrap { padding:0; max-width:none; } .card { border:none; padding:0; }
+    .doc { border:1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">학생자율전시 기록 · 관리자</div>
+  <div class="maker">자료제작 · 충남예술고 교사 방성훈</div>
+</header>
+
+<div class="wrap">
+  <div id="login" class="card">
+    <h2>🔐 관리자 로그인</h2>
+    <input type="password" id="key" placeholder="관리자 비밀번호">
+    <div style="margin-top:10px"><button class="btn" id="btnLogin" style="width:100%">들어가기</button></div>
+    <div class="hint" id="loginMsg"></div>
+  </div>
+
+  <div id="main" class="hide">
+    <div id="demoBar"></div>
+    <div class="tabs">
+      <button data-tab="make" class="on">🔗 링크 만들기</button>
+      <button data-tab="status">📋 제출 현황</button>
+      <button data-tab="view">📖 기록 모아보기</button>
+      <span class="sp"></span>
+      <button class="noprint" id="btnFolder">🗂 사진폴더</button>
+      <button class="noprint" id="btnSheet">📊 시트</button>
+      <button class="noprint" id="btnLogout">로그아웃</button>
+    </div>
+
+    <!-- 링크 만들기 -->
+    <section id="tab-make">
+      <div class="grid2">
+        <div class="card">
+          <h2>학생별 개인 링크 만들기</h2>
+          <label class="f">전시명 *</label>
+          <input type="text" id="mkExhibit" placeholder="예: 喜怒哀樂 (희노애락)">
+          <label class="f">전시 기간</label>
+          <input type="text" id="mkPeriod" placeholder="예: 2026.11.23.(월) ~ 11.27.(금)">
+          <label class="f">학생 (한 줄에 한 명 · 학번 이름)</label>
+          <textarea id="mkNames" placeholder="1317 남솔하&#10;1405 김채빈&#10;1407 박라연&#10;1408 박세아"></textarea>
+          <label class="f">학생 제출 페이지 주소</label>
+          <input type="text" id="mkBase">
+          <div class="hint">끝이 /index.html 인지 확인하세요. 링크는 이 주소 뒤에 ?t=학생별 열쇠 가 붙어 만들어집니다.</div>
+          <div style="margin-top:12px"><button class="btn" id="btnMake">링크 만들기</button></div>
+        </div>
+        <div class="card">
+          <h2>만들어진 링크 <button class="btn sm ghost" id="btnCopyAll" style="float:right">전체 복사</button></h2>
+          <div class="linkout" id="linkOut">왼쪽에 입력 후 [링크 만들기]를 누르세요.</div>
+          <div class="hint">⚠ 학생 1명에게 자기 링크 1개만 개인톡으로 보내세요. 단체방 공유 금지.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 제출 현황 -->
+    <section id="tab-status" class="hide">
+      <div class="toolbar">
+        <select id="stFilter"></select>
+        <button class="btn ghost" id="btnRefresh">새로고침</button>
+        <button class="btn ghost" id="btnCopyMissing">미제출자 링크 복사</button>
+        <button class="btn ghost" id="btnCsv">엑셀(CSV) 내보내기</button>
+      </div>
+      <div class="stat" id="stat"></div>
+      <div class="card" style="padding:6px 10px"><table>
+        <thead><tr><th>학번</th><th>이름</th><th>전시명</th><th>맡은 파트</th><th>상태</th><th>제출일</th><th style="width:180px"></th></tr></thead>
+        <tbody id="stBody"></tbody>
+      </table></div>
+    </section>
+
+    <!-- 기록 모아보기 -->
+    <section id="tab-view" class="hide">
+      <div class="toolbar">
+        <select id="vwFilter"></select>
+        <select id="vwStatus"><option value="">전체 상태</option><option>제출</option><option>보완요청</option><option>승인</option></select>
+        <button class="btn ghost" id="btnPrint">인쇄 · PDF</button>
+        <button class="btn ghost" id="btnCopyView">생기부 기초자료 전체 복사</button>
+      </div>
+      <div id="vwBody"></div>
+    </section>
+
+    <div class="notice" id="notice"></div>
+  </div>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbxUw8o1tFJAXBuLdU_OpwW6t_JlEbpTjlH2r_WM_vZaDOkJK90Hm9blxhK1t8B-1fHR/exec';   // ← Apps Script 웹 앱 주소(/exec)를 붙여넣기 (index.html과 같은 주소)
+const NOTICE = '충남예술고 학생을 위한 전용 자료입니다 · 불법 복제·공유 금지';
+const DEMO = !API_URL;
+const LABELS = { studentNo:'학번', name:'이름', workTitle:'작품명', part:'맡은 파트', materials:'탐구 재료', size:'크기', period:'제작 기간' };
+const QUESTIONS = [
+  ['q_intent','전시 기획 의도'], ['q_part','맡은 파트와 표현 방법'], ['q_material','재료 탐구 과정'],
+  ['q_plan','전시 기획·운영·홍보 역할'], ['q_problem','어려움과 해결 과정'], ['q_growth','배우고 성장한 점 · 진로 연계']
+];
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let KEY = sessionStorage.getItem('exhibit_admin_key') || '';
+let LIST = [], LINKS = { folder:'#', sheet:'#' };
+
+async function api(action, body={}) {
+  if (DEMO) return demoApi(action, body);
+  const res = await fetch(API_URL, { method:'POST', body: JSON.stringify(Object.assign({ action, key: KEY }, body)) });
+  return res.json();
+}
+/* 데모 모드 (API_URL 비었을 때) */
+function demoApi(action, body) {
+  const k = 'exhibit_demo_list';
+  let list = JSON.parse(localStorage.getItem(k) || 'null');
+  if (!list) {
+    const mk = (no, name, part, status) => ({ token:'demo'+no, exhibit:'喜怒哀樂 (희노애락)', period:'2026.11.23.(월) ~ 11.27.(금)', status, teacherMemo:'', submitted: status==='미제출'?'':'2026-11-28 20:10', photos:[],
+      fields: { studentNo:no, name, part, workTitle: status==='미제출'?'':part.split(' ')[0]+' — 표정 연구', materials: status==='미제출'?'':'연필, 목탄', size: status==='미제출'?'':'A3 29.7×42cm', period:'',
+        q_intent: status==='미제출'?'':'사람의 감정이 얼굴 근육과 주름에 어떻게 드러나는지 궁금해서 네 감정을 나누어 표현하는 전시를 기획했다.',
+        q_part:'', q_material:'', q_plan:'', q_problem:'', q_growth:'' } });
+    list = [mk('1317','남솔하','희(喜) 기쁨','제출'), mk('1405','김채빈','노(怒) 노여움','보완요청'), mk('1407','박라연','애(哀) 슬픔','승인'), mk('1408','박세아','락(樂) 즐거움','미제출')];
+  }
+  const save = () => localStorage.setItem(k, JSON.stringify(list));
+  if (action==='adminLogin') return { ok:true };
+  if (action==='adminList') { save(); return { ok:true, list, folder:'#', sheet:'#' }; }
+  if (action==='adminCreate') { const made = body.names.split('\n').map(s=>s.trim()).filter(Boolean).map(l=>{ const m=l.match(/^(\d{3,5})\s*(.+)$/); const r={ token:Math.random().toString(16).slice(2,18), exhibit:body.exhibit, period:body.period, status:'미제출', photos:[], fields:{ studentNo:m?m[1]:'', name:m?m[2]:l } }; list.push(r); return { token:r.token, studentNo:r.fields.studentNo, name:r.fields.name, exhibit:r.exhibit }; }); save(); return { ok:true, made }; }
+  if (action==='adminReview') { const r=list.find(x=>x.token===body.t); r.status=body.decision; r.teacherMemo=body.memo; save(); return { ok:true }; }
+  if (action==='adminDelete') { list=list.filter(x=>x.token!==body.t); save(); return { ok:true }; }
+}
+
+/* ───── 로그인 ───── */
+async function login() {
+  KEY = $('#key').value.trim() || KEY;
+  $('#loginMsg').textContent = '확인 중…';
+  try {
+    const r = await api('adminLogin');
+    if (!r.ok) { $('#loginMsg').textContent = r.msg; return; }
+  } catch (e) { $('#loginMsg').textContent = '서버에 연결할 수 없습니다. API_URL과 배포 설정을 확인하세요.'; return; }
+  sessionStorage.setItem('exhibit_admin_key', KEY);
+  $('#login').classList.add('hide'); $('#main').classList.remove('hide');
+  if (DEMO) $('#demoBar').innerHTML = '<div class="demo">⚠ 데모 모드 — API_URL이 비어 있어 이 브라우저에만 저장되는 예시 데이터입니다.</div>';
+  $('#notice').textContent = NOTICE;
+  await refresh();
+}
+$('#btnLogin').onclick = login;
+$('#key').onkeydown = e => { if (e.key==='Enter') login(); };
+$('#btnLogout').onclick = () => { sessionStorage.removeItem('exhibit_admin_key'); location.reload(); };
+if (KEY || DEMO) login();
+
+/* ───── 탭 ───── */
+document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button[data-tab]').forEach(x => x.classList.toggle('on', x===b));
+  ['make','status','view'].forEach(t => $('#tab-'+t).classList.toggle('hide', t!==b.dataset.tab));
+  if (b.dataset.tab==='view') drawView();
+});
+$('#btnFolder').onclick = () => window.open(LINKS.folder);
+$('#btnSheet').onclick = () => window.open(LINKS.sheet);
+
+/* ───── 링크 ───── */
+$('#mkBase').value = location.href.replace(/admin\.html.*$/, 'index.html').split('?')[0];
+const linkOf = t => $('#mkBase').value.trim() + '?t=' + t;
+const msgOf = (name, exhibit, t) => `[충남예고 미술과 학생자율전시 기록]\n${name} 학생, 「${exhibit}」 전시 수고 많았어요!\n아래 개인 링크로 전시 기록을 작성해 주세요. (본인만 사용 · 다른 사람과 공유 금지)\n${linkOf(t)}`;
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast('복사했습니다'); } catch(e) { prompt('아래 내용을 복사하세요', text); } }
+function toast(m) { const d=document.createElement('div'); d.textContent=m; d.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1F2A2E;color:#fff;padding:9px 16px;border-radius:9px;z-index:99'; document.body.appendChild(d); setTimeout(()=>d.remove(),1400); }
+
+$('#btnMake').onclick = async () => {
+  const exhibit = $('#mkExhibit').value.trim(), period = $('#mkPeriod').value.trim(), names = $('#mkNames').value.trim();
+  if (!exhibit || !names) { alert('전시명과 학생 이름을 입력하세요.'); return; }
+  $('#btnMake').disabled = true;
+  const r = await api('adminCreate', { exhibit, period, names });
+  $('#btnMake').disabled = false;
+  if (!r.ok) { alert(r.msg); return; }
+  $('#linkOut').textContent = r.made.map(m => msgOf(m.name, m.exhibit, m.token)).join('\n\n────────\n\n');
+  $('#mkNames').value = '';
+  refresh();
+};
+$('#btnCopyAll').onclick = () => copy($('#linkOut').textContent);
+
+/* ───── 현황 ───── */
+async function refresh() {
+  const r = await api('adminList');
+  if (!r.ok) { alert(r.msg); return; }
+  LIST = r.list; LINKS = { folder:r.folder, sheet:r.sheet };
+  const exs = [...new Set(LIST.map(x=>x.exhibit))];
+  ['#stFilter','#vwFilter'].forEach(sel => { const cur = $(sel).value; $(sel).innerHTML = '<option value="">전체 전시</option>' + exs.map(e=>`<option ${e===cur?'selected':''}>${esc(e)}</option>`).join(''); });
+  drawStatus(); if (!$('#tab-view').classList.contains('hide')) drawView();
+}
+$('#btnRefresh').onclick = refresh;
+$('#stFilter').onchange = drawStatus;
+const filtered = sel => LIST.filter(x => !$(sel).value || x.exhibit === $(sel).value)
+  .sort((a,b) => String(a.fields.studentNo).localeCompare(String(b.fields.studentNo)));
+
+function drawStatus() {
+  const rows = filtered('#stFilter');
+  const cnt = s => rows.filter(x=>x.status===s).length;
+  $('#stat').innerHTML = `<div>전체<b>${rows.length}</b></div><div>미제출<b>${cnt('미제출')}</b></div><div>제출<b>${cnt('제출')}</b></div><div>보완요청<b>${cnt('보완요청')}</b></div><div>승인<b>${cnt('승인')}</b></div>`;
+  $('#stBody').innerHTML = rows.map(x => `<tr>
+    <td>${esc(x.fields.studentNo)}</td><td><b>${esc(x.fields.name)}</b></td><td>${esc(x.exhibit)}</td><td>${esc(x.fields.part)}</td>
+    <td><span class="badge b-${x.status}">${x.status}</span></td><td>${esc(x.submitted||'')}</td>
+    <td><button class="btn sm ghost" data-copy="${x.token}">링크 복사</button>
+    ${x.status==='미제출' ? `<button class="btn sm warn" data-del="${x.token}">삭제</button>` : `<button class="btn sm" data-view="${x.token}">보기</button>`}</td></tr>`).join('')
+    || '<tr><td colspan="7" style="text-align:center;color:var(--sub);padding:30px">아직 만든 링크가 없습니다.</td></tr>';
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { const x = LIST.find(y=>y.token===b.dataset.copy); copy(msgOf(x.fields.name, x.exhibit, x.token)); });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('이 학생 링크를 삭제할까요? (보낸 링크는 더 이상 열리지 않습니다)')) return; const r = await api('adminDelete', { t:b.dataset.del }); if (!r.ok) alert(r.msg); refresh(); });
+  document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => openOne(b.dataset.view));
+}
+$('#btnCopyMissing').onclick = () => {
+  const miss = filtered('#stFilter').filter(x => x.status==='미제출' || x.status==='보완요청');
+  if (!miss.length) { toast('미제출자가 없습니다'); return; }
+  copy(miss.map(x => `${x.fields.studentNo} ${x.fields.name} (${x.status})\n${linkOf(x.token)}`).join('\n\n'));
+};
+
+/* ───── 기록 보기 ───── */
+function docHtml(x, withReview) {
+  const f = x.fields;
+  const photos = (x.photos||[]).map(p => `<a href="https://drive.google.com/file/d/${p.id}/view" target="_blank">${esc(p.name)}<img src="https://drive.google.com/thumbnail?id=${p.id}&sz=w300" onerror="this.remove()"></a>`).join('');
+  return `<div class="doc" id="doc-${x.token}">
+    <h3>${esc(f.studentNo)} ${esc(f.name)} <span class="badge b-${x.status}">${x.status}</span></h3>
+    <div class="meta">${esc(x.exhibit)} · ${esc(x.period||'')} ${x.submitted?' · 제출 '+esc(x.submitted):''}</div>
+    <dl>${['workTitle','part','materials','size','period'].map(k=>`<dt>${LABELS[k]}</dt><dd>${esc(f[k])||'-'}</dd>`).join('')}</dl>
+    ${QUESTIONS.map(([k,q]) => `<div class="q">${q}</div><div class="a">${esc(f[k])||'-'}</div>`).join('')}
+    ${photos ? `<div class="photos">${photos}</div>` : ''}
+    ${withReview ? `<div class="review noprint">
+      <button class="btn sm ghost" data-rec="${x.token}">생기부 기초자료 복사</button>
+      <label class="f">교사 메모 (보완요청 시 학생 화면에 표시)</label>
+      <textarea id="memo-${x.token}">${esc(x.teacherMemo||'')}</textarea>
+      <div style="margin-top:8px;display:flex;gap:8px">
+        <button class="btn warn" data-rv="보완요청" data-t="${x.token}">보완요청</button>
+        <button class="btn" data-rv="승인" data-t="${x.token}">승인</button>
+      </div></div>` : ''}
+  </div>`;
+}
+function recordText(x) {
+  const f = x.fields;
+  return `■ ${f.studentNo} ${f.name} — ${x.exhibit} (${x.period||''})\n` +
+    `· 작품명: ${f.workTitle||'-'} / 맡은 파트: ${f.part||'-'}\n· 탐구 재료: ${f.materials||'-'} / 크기: ${f.size||'-'} / 제작 기간: ${f.period||'-'}\n` +
+    QUESTIONS.map(([k,q]) => `· ${q}: ${f[k]||'-'}`).join('\n');
+}
+function bindDoc(root) {
+  root.querySelectorAll('[data-rec]').forEach(b => b.onclick = () => copy(recordText(LIST.find(x=>x.token===b.dataset.rec))));
+  root.querySelectorAll('[data-rv]').forEach(b => b.onclick = async () => {
+    const t = b.dataset.t, memo = $('#memo-'+t).value.trim();
+    if (b.dataset.rv==='보완요청' && !memo) { alert('보완할 내용을 메모에 적어 주세요.'); return; }
+    const r = await api('adminReview', { t, decision:b.dataset.rv, memo });
+    if (!r.ok) { alert(r.msg); return; }
+    toast(b.dataset.rv + ' 처리했습니다'); refresh();
+  });
+}
+function openOne(t) {
+  document.querySelector('.tabs [data-tab=view]').click();
+  const x = LIST.find(y=>y.token===t);
+  $('#vwFilter').value = x.exhibit; $('#vwStatus').value = '';
+  drawView();
+  setTimeout(() => document.getElementById('doc-'+t)?.scrollIntoView({ behavior:'smooth' }), 50);
+}
+function viewRows() { return filtered('#vwFilter').filter(x => x.status!=='미제출' && (!$('#vwStatus').value || x.status===$('#vwStatus').value)); }
+function drawView() {
+  const rows = viewRows();
+  $('#vwBody').innerHTML = rows.map(x => docHtml(x, true)).join('') || '<div class="card" style="text-align:center;color:var(--sub)">제출된 기록이 없습니다.</div>';
+  bindDoc($('#vwBody'));
+}
+$('#vwFilter').onchange = drawView; $('#vwStatus').onchange = drawView;
+$('#btnPrint').onclick = () => window.print();
+$('#btnCopyView').onclick = () => { const rows = viewRows(); if (!rows.length) return; copy(NOTICE + '\n\n' + rows.map(recordText).join('\n\n')); };
+
+/* ───── CSV ───── */
+$('#btnCsv').onclick = () => {
+  const rows = filtered('#stFilter');
+  const head = ['전시명','전시 기간','상태','제출일', ...Object.values(LABELS), ...QUESTIONS.map(q=>q[1]), '사진 수', '교사 메모'];
+  const q = v => '"' + String(v==null?'':v).replace(/"/g,'""') + '"';
+  const lines = [q(NOTICE), head.map(q).join(','), ...rows.map(x => [x.exhibit, x.period, x.status, x.submitted, ...Object.keys(LABELS).map(k=>x.fields[k]), ...QUESTIONS.map(([k])=>x.fields[k]), (x.photos||[]).length, x.teacherMemo].map(q).join(','))];
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = '자율전시기록_' + ($('#stFilter').value || '전체') + '.csv'; a.click();
+};
+</script>
+</body>
+</html>

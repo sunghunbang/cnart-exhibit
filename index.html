@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학생자율전시 기록 · 충남예고 미술과</title>
+<style>
+  :root { --mint:#2BB39A; --mint-d:#1E8C78; --mint-l:#E6F7F3; --ink:#1F2A2E; --sub:#6B7B80; --line:#DCE6E4; --warn:#E8874A; --bg:#F7FBFA; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:14px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  header .brand { font-weight:800; color:var(--mint-d); font-size:15px; }
+  header .maker { font-size:12px; color:var(--sub); }
+  .wrap { max-width:760px; margin:0 auto; padding:18px 16px 120px; }
+  .hero { background:linear-gradient(135deg,var(--mint) 0%,#5CCDB7 100%); color:#fff; border-radius:16px; padding:22px 20px; margin-bottom:16px; }
+  .hero small { opacity:.85; font-size:13px; }
+  .hero h1 { margin:4px 0 6px; font-size:24px; }
+  .hero .meta { font-size:14px; opacity:.95; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:14px; }
+  .card h2 { margin:0 0 12px; font-size:17px; color:var(--mint-d); }
+  .card h2 span { color:var(--sub); font-size:13px; font-weight:400; margin-left:6px; }
+  label.f { display:block; font-weight:700; font-size:14px; margin:12px 0 6px; }
+  label.f em { color:var(--warn); font-style:normal; }
+  input[type=text], textarea, select { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:10px; font:inherit; font-size:15px; background:#fff; }
+  input:focus, textarea:focus, select:focus { outline:none; border-color:var(--mint); box-shadow:0 0 0 3px var(--mint-l); }
+  textarea { min-height:120px; resize:vertical; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .guide { font-size:13px; color:var(--sub); background:var(--mint-l); border-radius:8px; padding:8px 10px; margin-bottom:6px; }
+  .count { text-align:right; font-size:12px; color:var(--sub); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chips label { border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:14px; cursor:pointer; user-select:none; }
+  .chips input { display:none; }
+  .chips label.on { background:var(--mint); color:#fff; border-color:var(--mint); }
+  .size { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:8px; align-items:center; }
+  .drop { border:2px dashed var(--mint); border-radius:12px; padding:22px; text-align:center; color:var(--mint-d); background:var(--mint-l); cursor:pointer; }
+  .drop.over { background:#d3f1ea; }
+  .thumbs { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:10px; margin-top:12px; }
+  .thumb { position:relative; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fafafa; aspect-ratio:3/4; display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--sub); text-align:center; padding:4px; }
+  .thumb img { width:100%; height:100%; object-fit:cover; position:absolute; inset:0; }
+  .thumb button { position:absolute; top:4px; right:4px; z-index:2; border:none; background:rgba(0,0,0,.6); color:#fff; border-radius:6px; font-size:12px; padding:2px 6px; cursor:pointer; }
+  .thumb .st { position:absolute; bottom:0; left:0; right:0; z-index:2; background:rgba(255,255,255,.9); font-size:11px; padding:2px; }
+  .bar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:10px 16px; display:flex; gap:10px; justify-content:center; align-items:center; }
+  .bar .msg { font-size:13px; color:var(--sub); flex:1; max-width:340px; }
+  button.btn { border:none; border-radius:10px; padding:12px 18px; font:inherit; font-weight:700; cursor:pointer; }
+  .btn.ghost { background:var(--mint-l); color:var(--mint-d); }
+  .btn.main { background:var(--mint); color:#fff; }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .notice { font-size:12px; color:var(--sub); text-align:center; margin-top:18px; }
+  .alert { border-radius:12px; padding:14px 16px; margin-bottom:14px; font-size:14px; }
+  .alert.warn { background:#FFF3EA; border:1px solid #F5C9A8; }
+  .alert.ok { background:var(--mint-l); border:1px solid #B5E6DB; }
+  .alert.demo { background:#FFF9D6; border:1px solid #EBDB7A; }
+  .center { text-align:center; padding:60px 20px; color:var(--sub); }
+  @media (max-width:520px){ .row2{grid-template-columns:1fr;} .size{grid-template-columns:1fr 1fr;} .size select{grid-column:1/-1;} }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">충남예고 미술과 · 학생자율전시 기록</div>
+  <div class="maker">자료제작 · 충남예술고 교사 방성훈</div>
+</header>
+<div class="wrap" id="app"><div class="center">불러오는 중…</div></div>
+<div class="bar" id="bar" style="display:none">
+  <div class="msg" id="saveMsg">작성 내용은 자동으로 임시저장됩니다.</div>
+  <button class="btn ghost" id="btnSave">임시저장</button>
+  <button class="btn main" id="btnSubmit">제출하기</button>
+</div>
+
+<script>
+/* ───── 설정 ───── */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxUw8o1tFJAXBuLdU_OpwW6t_JlEbpTjlH2r_WM_vZaDOkJK90Hm9blxhK1t8B-1fHR/exec';   // ← Apps Script 웹 앱 주소(/exec)를 붙여넣기
+const MIN_WORKS = 1, MAX_WORKS = 5;
+const NOTICE = '충남예술고 학생을 위한 전용 자료입니다 · 불법 복제·공유 금지';
+const MATERIALS = ['연필','목탄','콘테','펜·잉크','수채','아크릴','유화','과슈','파스텔','색연필','마커','디지털','혼합재료'];
+const SIZES = ['A4 (21×29.7cm)','A3 (29.7×42cm)','8절 (27×39cm)','4절 (39×54cm)','2절 (54×78cm)','전지 (78×109cm)','직접 입력'];
+// [키, 질문, 작성 가이드] — Code.gs FIELD_KEYS 뒷부분과 순서가 같아야 함
+const QUESTIONS = [
+  ['q_intent','1. 전시 기획 의도','이 전시(주제)를 왜 기획했나요? 어떤 문제의식이나 궁금증에서 출발했는지, 관람객에게 무엇을 전하고 싶었는지 적어 주세요.'],
+  ['q_part','2. 내가 맡은 파트와 표현 방법','내가 맡은 부분(감정·소주제·작품)을 어떻게 해석했고, 나만의 시선이 드러나도록 어떤 구도·표현 기법을 선택했는지 적어 주세요.'],
+  ['q_material','3. 재료 탐구 과정','어떤 재료를 시도해 보았고, 최종 재료를 왜 선택했나요? 재료를 바꾸거나 실험하면서 달라진 점을 구체적으로 적어 주세요.'],
+  ['q_plan','4. 전시 기획·운영·홍보 역할','포스터·리플릿 디자인, 작품 배치, 설치, 캡션, 홍보 등 전시를 만들며 내가 맡은 일과 협업 과정을 적어 주세요.'],
+  ['q_problem','5. 어려움과 해결 과정','작업이나 전시 준비 중 부딪힌 문제와, 그것을 어떻게 해결했는지 적어 주세요.'],
+  ['q_growth','6. 배우고 성장한 점 · 진로 연계','이 활동으로 새롭게 알게 된 점, 달라진 생각, 앞으로의 작업·진로(전공)와 어떻게 이어질지 적어 주세요.']
+];
+const DEMO = !API_URL;
+
+/* ───── 서버 통신 ───── */
+const token = new URLSearchParams(location.search).get('t');
+async function api(action, body={}) {
+  if (DEMO) return demoApi(action, body);
+  const res = await fetch(API_URL, { method:'POST', body: JSON.stringify(Object.assign({action, t: token}, body)) });
+  return res.json();
+}
+// 데모 모드: API_URL이 비어 있을 때 이 브라우저 안에서만 동작
+function demoApi(action, body) {
+  const k = 'exhibit_demo_rec';
+  let rec = JSON.parse(localStorage.getItem(k) || 'null') || { token:'demo', exhibit:'喜怒哀樂 (희노애락)', period:'2026.11.23.(월) ~ 11.27.(금)', status:'미제출', teacherMemo:'', photos:[], fields:{ studentNo:'1317', name:'남솔하' } };
+  const save = () => localStorage.setItem(k, JSON.stringify(rec));
+  if (action==='load') return { ok:true, rec };
+  if (action==='save' || action==='submit') { rec.fields = body.fields; if (action==='submit') { if (rec.photos.length < MIN_WORKS) return { ok:false, msg:'작품 사진을 '+MIN_WORKS+'장 이상 올려 주세요.' }; rec.status='제출'; } save(); return { ok:true, status:rec.status }; }
+  if (action==='upload') { rec.photos.push({ id:'d'+Date.now(), name:body.name, preview:'data:image/jpeg;base64,'+body.data }); save(); return { ok:true, photos:rec.photos }; }
+  if (action==='removePhoto') { rec.photos = rec.photos.filter(p=>p.id!==body.id); save(); return { ok:true, photos:rec.photos }; }
+}
+
+/* ───── 화면 ───── */
+const $ = s => document.querySelector(s);
+let REC = null, photos = [], locked = false, dirty = false;
+const LS = () => 'exhibit_draft_' + token;
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+async function init() {
+  if (!token && !DEMO) { $('#app').innerHTML = '<div class="center">링크를 확인해 주세요.<br>선생님께 받은 <b>개인 링크</b>로 접속해야 합니다.</div>'; return; }
+  let r;
+  try { r = await api('load'); } catch(e) { $('#app').innerHTML = '<div class="center">서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.</div>'; return; }
+  if (!r.ok) { $('#app').innerHTML = '<div class="center">'+esc(r.msg)+'</div>'; return; }
+  REC = r.rec; photos = REC.photos || [];
+  const draft = JSON.parse(localStorage.getItem(LS()) || 'null');
+  const f = Object.assign({}, REC.fields, (draft && REC.status!=='승인') ? draft : {});
+  locked = REC.status === '승인';
+  render(f);
+}
+
+function render(f) {
+  const status = REC.status;
+  let alert = '';
+  if (DEMO) alert += '<div class="alert demo">⚠ 데모 모드 — API_URL이 비어 있어 이 브라우저에만 저장됩니다.</div>';
+  if (status==='보완요청') alert += '<div class="alert warn"><b>✍ 선생님 보완 요청</b><br>'+esc(REC.teacherMemo).replace(/\n/g,'<br>')+'</div>';
+  if (status==='제출') alert += '<div class="alert ok">✅ 제출 완료! 수정 후 다시 제출하면 덮어써집니다.</div>';
+  if (status==='승인') alert += '<div class="alert ok">🎉 선생님이 승인한 기록입니다. 더 이상 수정할 수 없습니다.</div>';
+
+  const mats = String(f.materials||'').split(',').map(s=>s.trim()).filter(Boolean);
+  const etcMat = mats.filter(m=>!MATERIALS.includes(m)).join(', ');
+  const sz = parseSize(f.size);
+
+  $('#app').innerHTML = `
+  <div class="hero">
+    <small>선생님이 보낸 개인 링크 · 본인만 사용</small>
+    <h1>${esc(REC.exhibit)}</h1>
+    <div class="meta">${esc(REC.period||'')}</div>
+  </div>
+  ${alert}
+  <div class="card">
+    <h2>① 기본 정보</h2>
+    <div class="row2">
+      <div><label class="f">학번 <em>*</em></label><input type="text" id="studentNo" inputmode="numeric" value="${esc(f.studentNo)}" placeholder="예: 1317"></div>
+      <div><label class="f">이름 <em>*</em></label><input type="text" id="name" value="${esc(f.name)}"></div>
+    </div>
+    <label class="f">작품명</label><input type="text" id="workTitle" value="${esc(f.workTitle)}" placeholder="예: 喜 — 웃음의 결">
+    <label class="f">내가 맡은 파트 <em>*</em></label><input type="text" id="part" value="${esc(f.part)}" placeholder="예: 희(喜) — 기쁨의 표정 / 포스터 디자인">
+  </div>
+  <div class="card">
+    <h2>② 작품 정보</h2>
+    <label class="f">탐구 재료 <span style="font-weight:400;color:var(--sub)">(여러 개 선택 가능)</span></label>
+    <div class="chips" id="mats">${MATERIALS.map(m=>`<label class="${mats.includes(m)?'on':''}"><input type="checkbox" value="${m}" ${mats.includes(m)?'checked':''}>${m}</label>`).join('')}</div>
+    <input type="text" id="matEtc" style="margin-top:8px" value="${esc(etcMat)}" placeholder="기타 재료 직접 입력 (예: 한지, 커피)">
+    <label class="f">크기</label>
+    <div class="size">
+      <select id="sizeSel">${SIZES.map(s=>`<option ${sz.sel===s?'selected':''}>${s}</option>`).join('')}</select>
+      <input type="text" id="sizeW" inputmode="decimal" value="${esc(sz.w)}" placeholder="가로(cm)">
+      <input type="text" id="sizeH" inputmode="decimal" value="${esc(sz.h)}" placeholder="세로(cm)">
+    </div>
+    <label class="f">제작 기간</label><input type="text" id="period" value="${esc(f.period)}" placeholder="예: 2026.10.20 ~ 11.20 (약 4주)">
+  </div>
+  <div class="card">
+    <h2>③ 활동 기록 <span>생기부 기재에 쓰이니 구체적으로!</span></h2>
+    ${QUESTIONS.map(([k,q,g])=>`
+      <label class="f">${q} <em>*</em></label>
+      <div class="guide">${g}</div>
+      <textarea id="${k}" maxlength="1500" placeholder="3~6문장 이상 권장">${esc(f[k])}</textarea>
+      <div class="count" data-for="${k}"></div>`).join('')}
+  </div>
+  <div class="card">
+    <h2>④ 작품 · 전시 사진 <span>${MIN_WORKS}~${MAX_WORKS}장 (작품 정면 사진 + 전시 전경 권장)</span></h2>
+    <div class="drop" id="drop">📷 여기를 눌러 사진 선택<br><small>또는 사진을 끌어다 놓기</small></div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+  <div class="notice">${NOTICE}</div>`;
+
+  // 이벤트
+  document.querySelectorAll('#mats label').forEach(l => l.addEventListener('click', e => { if (locked) { e.preventDefault(); return; } setTimeout(()=>{ l.classList.toggle('on', l.querySelector('input').checked); markDirty(); }); }));
+  document.querySelectorAll('input[type=text], textarea, select').forEach(el => el.addEventListener('input', markDirty));
+  $('#sizeSel').addEventListener('change', sizeSync); sizeSync(true);
+  QUESTIONS.forEach(([k]) => { const t = $('#'+k); const c = document.querySelector(`[data-for="${k}"]`); const u=()=>c.textContent=t.value.length+' / 1500자'; t.addEventListener('input',u); u(); });
+  const drop = $('#drop'), file = $('#file');
+  drop.onclick = () => !locked && file.click();
+  file.onchange = () => { addFiles(file.files); file.value=''; };
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (!locked) addFiles(e.dataTransfer.files); };
+  drawThumbs();
+  if (locked) document.querySelectorAll('input, textarea, select').forEach(el => el.disabled = true);
+  $('#bar').style.display = 'flex';
+  $('#btnSave').disabled = $('#btnSubmit').disabled = locked;
+  $('#btnSubmit').textContent = status==='미제출' ? '제출하기' : '다시 제출';
+}
+
+function parseSize(s) {
+  s = String(s||'');
+  const sel = SIZES.find(x => x !== '직접 입력' && s.startsWith(x.split(' ')[0])) || (s ? '직접 입력' : SIZES[1]);
+  const m = s.match(/([\d.]+)\s*[×x*]\s*([\d.]+)/);
+  return { sel, w: m?m[1]:'', h: m?m[2]:'' };
+}
+function sizeSync(first) {
+  const v = $('#sizeSel').value;
+  const m = v.match(/\(([\d.]+)×([\d.]+)cm\)/);
+  if (first === true) return;
+  if (m) { $('#sizeW').value = m[1]; $('#sizeH').value = m[2]; markDirty(); }
+}
+function collect() {
+  const f = {};
+  ['studentNo','name','workTitle','part','period'].forEach(k => f[k] = $('#'+k).value.trim());
+  const mats = [...document.querySelectorAll('#mats input:checked')].map(i=>i.value);
+  const etc = $('#matEtc').value.trim(); if (etc) mats.push(etc);
+  f.materials = mats.join(', ');
+  const sel = $('#sizeSel').value, w = $('#sizeW').value.trim(), h = $('#sizeH').value.trim();
+  f.size = (w && h) ? (sel==='직접 입력' ? '' : sel.split(' ')[0]+' ') + w+'×'+h+'cm' : (sel==='직접 입력' ? '' : sel);
+  QUESTIONS.forEach(([k]) => f[k] = $('#'+k).value.trim());
+  return f;
+}
+let autoTimer;
+function markDirty() {
+  if (locked) return;
+  dirty = true;
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(() => { localStorage.setItem(LS(), JSON.stringify(collect())); $('#saveMsg').textContent = '이 기기에 자동 임시저장됨 · ' + new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}); }, 600);
+}
+
+/* ───── 사진 ───── */
+function drawThumbs(pending=[]) {
+  const box = $('#thumbs');
+  box.innerHTML = photos.map(p => `<div class="thumb">${p.preview?`<img src="${p.preview}">`:`<img src="https://drive.google.com/thumbnail?id=${p.id}&sz=w300" onerror="this.remove()">`}<span>${esc(p.name)}</span>${locked?'':`<button data-id="${p.id}">삭제</button>`}</div>`).join('')
+    + pending.map(p => `<div class="thumb"><img src="${p.url}"><div class="st">${p.st}</div>${p.fail?`<button data-retry="${p.i}">다시</button>`:''}</div>`).join('');
+  box.querySelectorAll('button[data-id]').forEach(b => b.onclick = async () => {
+    if (!confirm('이 사진을 삭제할까요?')) return;
+    const r = await api('removePhoto', { id: b.dataset.id });
+    if (r.ok) { photos = r.photos; drawThumbs(); } else alert(r.msg);
+  });
+}
+function shrink(file) {
+  return new Promise((ok, no) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const max = 2000, s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      ok({ data: c.toDataURL('image/jpeg', 0.88).split(',')[1], url });
+    };
+    img.onerror = no; img.src = url;
+  });
+}
+async function addFiles(list) {
+  const files = [...list].filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+  if (photos.length + files.length > MAX_WORKS) { alert('사진은 최대 '+MAX_WORKS+'장까지 올릴 수 있습니다.'); return; }
+  const pending = files.map((f,i) => ({ i, f, url: URL.createObjectURL(f), st:'올리는 중…' }));
+  drawThumbs(pending);
+  for (const p of pending) {
+    try {
+      const s = await shrink(p.f);
+      const name = (($('#studentNo').value||'') + '_' + ($('#name').value||'') + '_' + (photos.length+1) + '.jpg');
+      const r = await api('upload', { data: s.data, name, mime:'image/jpeg' });
+      if (!r.ok) throw new Error(r.msg);
+      photos = r.photos; p.done = true;
+    } catch (e) { p.st = '실패'; p.fail = true; }
+    drawThumbs(pending.filter(x => !x.done));
+  }
+  const failed = pending.filter(x => x.fail);
+  if (failed.length) {
+    document.querySelectorAll('button[data-retry]').forEach(b => b.onclick = () => addFiles(failed.map(x=>x.f)));
+  }
+}
+
+/* ───── 저장 · 제출 ───── */
+async function send(submit) {
+  const f = collect();
+  if (submit) {
+    const miss = [];
+    if (!f.studentNo) miss.push('학번'); if (!f.name) miss.push('이름'); if (!f.part) miss.push('맡은 파트');
+    QUESTIONS.forEach(([k,q]) => { if (f[k].length < 20) miss.push(q.replace(/^\d\.\s*/,'') + '(20자 이상)'); });
+    if (photos.length < MIN_WORKS) miss.push('사진 '+MIN_WORKS+'장 이상');
+    if (miss.length) { alert('아래 항목을 확인해 주세요.\n\n· ' + miss.join('\n· ')); return; }
+    if (!confirm('제출할까요? 제출 후에도 선생님 승인 전까지는 수정할 수 있습니다.')) return;
+  }
+  $('#btnSave').disabled = $('#btnSubmit').disabled = true;
+  $('#saveMsg').textContent = submit ? '제출 중…' : '저장 중…';
+  try {
+    const r = await api(submit ? 'submit' : 'save', { fields: f });
+    if (!r.ok) throw new Error(r.msg);
+    localStorage.removeItem(LS());
+    if (submit) { REC.status = '제출'; REC.fields = f; render(f); alert('제출되었습니다. 수고했어요!'); }
+    $('#saveMsg').textContent = (submit ? '제출 완료 · ' : '서버에 임시저장됨 · ') + new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+  } catch (e) {
+    $('#saveMsg').textContent = '저장 실패: ' + e.message;
+    alert('저장하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.\n(작성 내용은 이 기기에 남아 있습니다)');
+  }
+  $('#btnSave').disabled = $('#btnSubmit').disabled = locked;
+}
+$('#btnSave').onclick = () => send(false);
+$('#btnSubmit').onclick = () => send(true);
+window.addEventListener('beforeunload', () => { if (dirty && !locked) localStorage.setItem(LS(), JSON.stringify(collect())); });
+init();
+</script>
+</body>
+</html>
